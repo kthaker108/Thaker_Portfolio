@@ -24,8 +24,8 @@ const GALLERY = [
   { src: kayak, title: "Kayaking", place: "Lake Tahoe", caption: "Enjoying the calmness of Lake Tahoe", alt: "Kayaking in Lake Tahoe" },
   { src: volunteer, title: "BAPS Charities Walkathon", place: "Canton, MI", caption: "Volunteering at a Walkathon with BAPS Charities in Canton, MI", alt: "Khushi volunteering" },
   { src: dance, title: "Dance Performance at Akshardham Temple", place: "Robbinsville, NJ", caption: "Performing a dance at the Akshardham Temple in Robbinsville, NJ", alt: "Dance performance at the Akshardham Temple" },
-  { src: views, title: "Admiring the views", place: "Galway, Ireland", caption: "Admiring views in Galway, Ireland", alt: "Sitting by Water" },
-  { src: coffee, title: "Cafe hopping", place: "Detroit, MI", caption: "Exploring cafes in Detroit, MI", alt: "Coffee" },
+  { src: views, title: "Travelling in Europe", place: "Galway, Ireland", caption: "Admiring views in Galway, Ireland", alt: "Sitting by Water" },
+  { src: coffee, title: "Exploring Cafes", place: "Detroit, MI", caption: "Exploring cafes in Detroit, MI", alt: "Coffee" },
 ];
 
 export default function Fun() {

@@ -2,6 +2,17 @@ import { useScrollReveal } from "../hooks/usePageEffects";
 
 const PROJECTS = [
   {
+    title: "Readest Guided Reading Pacer",
+    type: "Open Source",
+    icon: "fa-book-open",
+    accent: "lavender",
+    featured: true,
+    text: "On a team of two, I added a guided-reading pacer to Readest, an open-source, cross-platform ebook reader. A highlight moves across the page word by word at an adjustable 40–1000 WPM, turns pages on its own, and works on both EPUBs and PDFs. I built the pacer's timing engine, with pause, speed changes, multi-word highlights, and going back one sentence, and refactored the existing speed-reading mode so both features share its logic. I also used test-driven development to fix PDF-specific bugs. Our PR was merged into the main project.",
+    tags: ["TypeScript", "React", "Unit Testing", "TDD"],
+    link: "https://github.com/readest/readest/pull/8205",
+    linkLabel: "View merged PR",
+  },
+  {
     title: "StudyShift Study Web App",
     type: "Hackathon",
     icon: "fa-book-open-reader",
@@ -74,7 +85,7 @@ export default function Projects() {
         </div>
         <div className="projects-grid">
           {PROJECTS.map((project) => (
-            <article key={project.title} className={`project-card accent-${project.accent}`} data-animate>
+            <article key={project.title} className={`project-card accent-${project.accent}${project.featured ? " project-card-featured" : ""}`} data-animate>
               <div className="project-cover">
                 <i className={`fa-solid ${project.icon}`}></i>
                 <span className="project-type">{project.type}</span>
@@ -86,7 +97,7 @@ export default function Projects() {
                   {project.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
                 </div>
                 <a href={project.link} className="project-link" target="_blank" rel="noreferrer">
-                  View on GitHub <i className="fa-solid fa-arrow-right"></i>
+                  {project.linkLabel || "View on GitHub"} <i className="fa-solid fa-arrow-right"></i>
                 </a>
               </div>
             </article>

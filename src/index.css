@@ -1249,6 +1249,45 @@ nav {
   line-height: 1.65;
 }
 
+/* Featured project: spans the full row, cover on the left */
+
+.project-card-featured {
+  grid-column: 1 / -1;
+  flex-direction: row;
+}
+
+.project-card-featured .project-cover {
+  flex: 0 0 280px;
+  height: auto;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+}
+
+.project-card-featured .project-cover i {
+  font-size: 3.4rem;
+}
+
+.project-card-featured .project-body {
+  padding: 26px 30px;
+}
+
+.project-card-featured .project-body h4 {
+  font-size: 1.3rem;
+}
+
+@media only screen and (max-width: 720px) {
+  .project-card-featured {
+    flex-direction: column;
+  }
+
+  .project-card-featured .project-cover {
+    flex: none;
+    height: 128px;
+    min-height: 0;
+  }
+}
+
 .project-link {
   margin-top: auto;
   padding-top: 18px;

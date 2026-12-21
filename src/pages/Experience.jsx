@@ -1,197 +1,188 @@
-import { useScrollReveal } from "../hooks/usePageEffects";
+import { useState } from "react";
+import { CountUp, PageHeader } from "../components/Journal";
 
-// Each entry picks an accent from the palette in index.css so the list isn't one uniform color.
+// `id` is the anchor other pages link to, e.g. /experience#ford.
+// `hue` picks the card's color family (defined in index.css as .hue-*).
 const PROFESSIONAL = [
   {
+    id: "ford",
+    hue: "blue",
     role: "Product Development Engineer Intern",
     org: "Ford Motor Company",
     date: "May 2026 – July 2026",
-    icon: "fa-car-side",
-    accent: "sky",
+    year: "2026",
+    team: "Global Tech Strategy",
     tags: ["AI Agents", "User Research", "Tech Strategy"],
     text: "Worked with the Global Tech Strategy Team to conduct initial research through an employee survey, draft actionable use cases to guide development, and build an AI Agent for an internal system that processes and tracks thousands of software portfolio requests for the larger company.",
   },
   {
+    id: "cmist",
+    hue: "green",
     role: "Undergraduate Research Assistant",
     org: "Carnegie Mellon Institute for Strategy and Technology",
     date: "Sept. 2025 – Dec. 2025",
-    icon: "fa-database",
-    accent: "teal",
+    year: "Fall 2025",
     tags: ["Data Cleaning", "Research"],
     text: "Worked individually under Professor Justin Canfil to organize and segment data into predefined categories, while identifying duplicates and other inconsistencies to prevent downstream data errors.",
   },
   {
+    id: "polysight",
+    hue: "rust",
     role: "Software Product Analyst Intern",
     org: "Polysight",
     date: "May 2025 – Aug. 2025",
-    icon: "fa-chart-line",
-    accent: "pink",
+    year: "Summer 2025",
     tags: ["Product Roadmap", "Figma", "Miro"],
     text: "Collaborated with the CEO, UX designer, and partner teams with tools like Figma and Miro to analyze competitors, write user stories, and translate client and customer insights into actionable product roadmap features.",
   },
   {
+    id: "ai-literacy",
+    hue: "ochre",
     role: "Generative AI Literacy Researcher",
     org: "Carnegie Mellon University",
     date: "May 2025 – July 2025",
-    icon: "fa-book-open",
-    accent: "amber",
+    year: "Summer 2025",
     tags: ["Systematic Review", "AI Policy"],
     text: "Working under Professor Lan's guidance with a team of three others, I conducted a PRISMA-guided systematic literature review of 447 articles across three academic databases, developing Boolean search strategies and screening criteria. This work helped synthesize evidence on AI policy effectiveness in K-12 education and identify critical gaps in classroom AI literacy frameworks.",
   },
   {
+    id: "infoscout",
+    hue: "plum",
     role: "Software Engineer Intern",
     org: "Infoscout",
     date: "March 2025 – June 2025",
-    icon: "fa-code",
-    accent: "lavender",
+    year: "Spring 2025",
     tags: ["QA Testing", "Web Scraping", "AI"],
     text: "Tested an autonomous web scraping system across 10+ county websites, identifying navigation failures, compatibility issues, and edge cases in website structures. I also implemented fixes, including pop-up handling mechanisms and loop prevention protocols, to improve the accuracy and reliability of AI-powered document retrieval.",
   },
 ];
 
-const INVOLVEMENT = [
-  {
-    role: "Resident Advisor",
-    org: "Carnegie Mellon University",
-    date: "Aug. 2025 – Present",
-    icon: "fa-house-user",
-    accent: "lavender",
-    text: "Fostered a safe and inclusive community through peer mentorship, conflict resolution, and crisis response, while organizing 24+ events throughout the year to support residents' academic and personal growth.",
-  },
-  {
-    role: "Campus Coordinator (President)",
-    org: "BAPS Campus Fellowship",
-    date: "Aug. 2025 – Present",
-    icon: "fa-people-group",
-    accent: "amber",
-    text: "Promoted community and spirituality across the Pittsburgh university cluster, primarily at UPitt and CMU, by hosting social gatherings and cultural festivals that fostered a welcoming and uplifting environment.",
-  },
-  {
-    role: "Researcher and Designer",
-    org: "Design for America @ CMU",
-    date: "Aug. 2025 – Present",
-    icon: "fa-pen-ruler",
-    accent: "pink",
-    text: "Collaborated with a cross-functional team to research a nonprofit's current standing and challenges, then designed a rebrand strategy to address key organizational problems.",
-  },
-  {
-    role: "Mentor and Ambassador",
-    org: "Information Systems Sphere @ CMU",
-    date: "Aug. 2025 – Present",
-    icon: "fa-handshake-angle",
-    accent: "teal",
-    text: "Serve as a mentor in the IS Sphere, providing guidance and support to underclassmen, contribute to and attend broader program events, and represent the IS community to prospective students.",
-  },
-  {
-    role: "Regional Administrator",
-    org: "BAPS Swaminarayan Sanstha",
-    date: "May 2024 – Present",
-    icon: "fa-sitemap",
-    accent: "sky",
-    text: "Coordinate regional programs and communications across chapters, supporting community initiatives.",
-  },
-  {
-    role: "Social Ambassador",
-    org: "Ford Motor Company",
-    date: "May 2026 – July 2026",
-    icon: "fa-bullhorn",
-    accent: "pink",
-    text: "Created content and represented the intern community at networking events and engagement opportunities.",
-  },
-  {
-    role: "Tartan Ambassador",
-    org: "Carnegie Mellon University",
-    date: "Jan. 2025 – Oct. 2025",
-    icon: "fa-route",
-    accent: "lavender",
-    text: "Represent CMU to prospective students and families, leading campus tours and sharing the student experience.",
-  },
+// `group` sets the sticky-note color and powers the filter buttons.
+const GROUPS = [
+  { id: "campus", label: "On campus" },
+  { id: "community", label: "Community" },
+  { id: "work", label: "At work" },
 ];
 
+const INVOLVEMENT = [
+  { group: "campus", role: "Resident Advisor", org: "Carnegie Mellon University", date: "Aug. 2025 – Present", text: "Fostered a safe and inclusive community through peer mentorship, conflict resolution, and crisis response, while organizing 24+ events throughout the year to support residents' academic and personal growth." },
+  { group: "community", role: "Campus Coordinator (President)", org: "BAPS Campus Fellowship", date: "Aug. 2025 – Present", text: "Promoted community and spirituality across the Pittsburgh university cluster, primarily at UPitt and CMU, by hosting social gatherings and cultural festivals that fostered a welcoming and uplifting environment." },
+  { group: "campus", role: "Researcher and Designer", org: "Design for America @ CMU", date: "Aug. 2025 – Present", text: "Collaborated with a cross-functional team to research a nonprofit's current standing and challenges, then designed a rebrand strategy to address key organizational problems." },
+  { group: "campus", role: "Mentor and Ambassador", org: "Information Systems Sphere @ CMU", date: "Aug. 2025 – Present", text: "Serve as a mentor in the IS Sphere, providing guidance and support to underclassmen, contribute to and attend broader program events, and represent the IS community to prospective students." },
+  { group: "community", role: "Regional Administrator", org: "BAPS Swaminarayan Sanstha", date: "May 2024 – Present", text: "Coordinate regional programs and communications across chapters, supporting community initiatives." },
+  { group: "work", role: "Social Ambassador", org: "Ford Motor Company", date: "May 2026 – July 2026", text: "Created content and represented the intern community at networking events and engagement opportunities." },
+  { group: "campus", role: "Tartan Ambassador", org: "Carnegie Mellon University", date: "Jan. 2025 – Oct. 2025", text: "Represent CMU to prospective students and families, leading campus tours and sharing the student experience." },
+];
+
+const NOTE_TILTS = [-1.6, 1.2, -0.8, 1.8, -1.2, 0.9, -1.8];
+
 export default function Experience() {
-  useScrollReveal();
+  const [filter, setFilter] = useState("all");
+  const visible = INVOLVEMENT.filter((item) => filter === "all" || item.group === filter);
 
   return (
-    <div className="container">
-      <div className="page-header" data-animate>
-        <span className="eyebrow">What I've Done 👩🏻‍💼</span>
-        <h2>Experience & Involvement</h2>
-      </div>
+    <>
+      <PageHeader kicker="Experience & Involvement" title="Where I've Worked" centered>
+        Product, research, and engineering roles, plus the communities I help run.
+      </PageHeader>
 
-      <div className="education-card" data-animate>
-        <div className="education-icon"><i className="fa-solid fa-graduation-cap"></i></div>
-        <div className="education-body">
-          <span className="section-kicker">Education</span>
-          <h3>Carnegie Mellon University</h3>
-          <p>Bachelor of Science in Information Systems, minor in Artificial Intelligence</p>
-        </div>
-        <div className="education-meta">
-          <span className="meta-chip"><i className="fa-regular fa-calendar"></i> Expected Dec. 2027</span>
-          <span className="meta-chip"><i className="fa-solid fa-location-dot"></i> Pittsburgh, PA</span>
-        </div>
-      </div>
-
-      <div className="stat-strip" data-animate>
-        <div className="stat"><strong>{PROFESSIONAL.length}</strong><span>Professional roles</span></div>
-        <div className="stat"><strong>{INVOLVEMENT.length}</strong><span>Leadership & involvement</span></div>
-        <div className="stat"><strong>447</strong><span>Articles reviewed in research</span></div>
-      </div>
-
-      <section className="section-block">
-        <div className="section-heading" data-animate>
-          <span className="section-kicker">Work</span>
-          <h3>Relevant Professional Experience</h3>
-        </div>
-        <ol className="timeline">
-          {PROFESSIONAL.map((item) => (
-            <li key={item.role} className={`timeline-item accent-${item.accent}`} data-animate>
-              <span className="timeline-date">{item.date}</span>
-              <div className="timeline-card">
-                <div className="timeline-card-head">
-                  <div className="item-icon"><i className={`fa-solid ${item.icon}`}></i></div>
-                  <div>
-                    <h4>{item.role}</h4>
-                    <span className="role-org">{item.org}</span>
-                  </div>
-                </div>
-                <p>{item.text}</p>
-                <div className="project-tags">
-                  {item.tags.map((tag) => <span key={tag} className="tag">{tag}</span>)}
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="section-block">
-        <div className="section-heading" data-animate>
-          <span className="section-kicker">Beyond the classroom</span>
-          <h3>Extracurriculars & Other Commitments</h3>
-        </div>
-        <div className="involvement-grid">
-          {INVOLVEMENT.map((item) => (
-            <div key={item.role} className={`involvement-card accent-${item.accent}`} data-animate>
-              <div className="involvement-head">
-                <div className="item-icon"><i className={`fa-solid ${item.icon}`}></i></div>
-                <span className="involvement-date">{item.date}</span>
-              </div>
-              <h4>{item.role}</h4>
-              <span className="role-org">{item.org}</span>
-              <p>{item.text}</p>
+      <section className="section centered" aria-labelledby="edu-h">
+        <div className="wrap">
+          <div className="label-box education">
+            <span className="mono">Education</span>
+            <h2 id="edu-h">Carnegie Mellon University</h2>
+            <p>Bachelor of Science in Information Systems, Minor in Artificial Intelligence</p>
+            <p className="mono">Expected Dec. 2027 · Pittsburgh, PA</p>
+          </div>
+          <dl className="stats">
+            <div>
+              <dt className="mono">Professional roles</dt>
+              <dd><CountUp value={PROFESSIONAL.length} /></dd>
             </div>
-          ))}
+            <div>
+              <dt className="mono">Leadership & involvement</dt>
+              <dd><CountUp value={INVOLVEMENT.length} /></dd>
+            </div>
+            <div>
+              <dt className="mono">Articles reviewed in research</dt>
+              <dd><CountUp value={447} /></dd>
+            </div>
+          </dl>
         </div>
       </section>
 
-      {/* <div className="section-block text-center" data-animate>
-        <div className="card resume-card">
-          <i className="fa-solid fa-file-arrow-down"></i>
-          <p>For more detailed descriptions about the information listed above, click to view my{" "}
-            <a href="https://drive.google.com/file/d/1u-8fMLOeHXR_EKvcFt4X2SJMWfiNc8Pw/view?usp=sharing" target="_blank" rel="noreferrer">Resume</a>
-          </p>
+      <section className="section" aria-labelledby="work-h">
+        <div className="wrap">
+          <div className="section-intro">
+            <span className="kicker">Most recent first</span>
+            <h2 id="work-h">Professional experience</h2>
+          </div>
+          <ol className="timeline">
+            {PROFESSIONAL.map((item, index) => (
+              <li key={item.id} id={item.id} className={`timeline-item hue-${item.hue} ${index % 2 ? "right" : "left"}`}>
+                <span className="timeline-when mono" aria-hidden="true">{item.year}</span>
+                <span className="timeline-dot" aria-hidden="true" />
+                <article className="role-card" aria-labelledby={`${item.id}-h`}>
+                  <p className="role-org mono">{item.org}</p>
+                  <h3 id={`${item.id}-h`}>{item.role}</h3>
+                  <p className="role-meta mono">
+                    {item.date}
+                    {item.team && <> · {item.team}</>}
+                  </p>
+                  <p>{item.text}</p>
+                  <p className="role-tags mono">{item.tags.join(" · ")}</p>
+                </article>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div> */}
-    </div>
+      </section>
+
+      <section className="section" aria-labelledby="involve-h">
+        <div className="wrap">
+          <div className="section-intro">
+            <span className="kicker">Beyond the job</span>
+            <h2 id="involve-h">Extracurriculars & other commitments</h2>
+          </div>
+
+          <div className="board-filters" role="group" aria-label="Filter commitments">
+            <button type="button" aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+              All <span className="mono">{INVOLVEMENT.length}</span>
+            </button>
+            {GROUPS.map((group) => (
+              <button
+                key={group.id}
+                type="button"
+                className={`note-${group.id}`}
+                aria-pressed={filter === group.id}
+                onClick={() => setFilter(group.id)}
+              >
+                <span className="swatch" aria-hidden="true" />
+                {group.label} <span className="mono">{INVOLVEMENT.filter((item) => item.group === group.id).length}</span>
+              </button>
+            ))}
+          </div>
+
+          <ul className="board" aria-live="polite">
+            {visible.map((item) => (
+              <li
+                key={item.role}
+                className={`sticky note-${item.group}`}
+                style={{ "--tilt": `${NOTE_TILTS[INVOLVEMENT.indexOf(item) % NOTE_TILTS.length]}deg` }}
+              >
+                <span className="pin" aria-hidden="true" />
+                <p className="sticky-date mono">
+                  {item.date}
+                  {item.date.endsWith("Present") && <span className="ongoing">ongoing</span>}
+                </p>
+                <h3>{item.role}</h3>
+                <p className="sticky-org">{item.org}</p>
+                <p className="sticky-text">{item.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }

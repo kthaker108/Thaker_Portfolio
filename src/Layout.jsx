@@ -1,70 +1,80 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { useAmbientBackground } from "./hooks/useAmbientBackground";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useScrollReveal } from "./hooks/useScrollReveal";
 
-function navLinkClass({ isActive }) {
-  return "webLinks" + (isActive ? " active" : "");
+const NAV = [
+  { to: "/", label: "Home", end: true },
+  { to: "/experience", label: "Experience" },
+  { to: "/projects", label: "Projects" },
+  { to: "/fun", label: "Beyond the Resume" },
+  { to: "/contact", label: "Contact" },
+];
+
+// On every navigation: jump to the #hash target if there is one (so
+// "Read more" links land on the right entry), otherwise go to the top.
+function useScrollOnNavigate() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (target) {
+        target.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
 }
 
 export default function Layout() {
   const [menuOpen, setMenuOpen] = useState(false);
-  useAmbientBackground();
+  const { pathname } = useLocation();
+  useScrollOnNavigate();
+  useScrollReveal(pathname);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
     <>
-      <div className="bg-ambient" aria-hidden="true">
-        <div className="blob-wrap wrap-1"><span className="blob blob-1" /></div>
-        <div className="blob-wrap wrap-2"><span className="blob blob-2" /></div>
-        <div className="blob-wrap wrap-3"><span className="blob blob-3" /></div>
-        <div className="blob-wrap wrap-4"><span className="blob blob-4" /></div>
-      </div>
+      <a className="skip-link" href="#main">Skip to content</a>
 
       <header className="site-header">
-        <div className="nav-inner">
-          <h1 id="webname">Khushi Thaker</h1>
-          <nav>
-            <ul className={"nav-links" + (menuOpen ? " active" : "")}>
-              <li><NavLink className={navLinkClass} to="/" end onClick={closeMenu}>Home</NavLink></li>
-              <li><NavLink className={navLinkClass} to="/experience" onClick={closeMenu}>Experience</NavLink></li>
-              <li><NavLink className={navLinkClass} to="/projects" onClick={closeMenu}>Projects</NavLink></li>
-              <li><NavLink className={navLinkClass} to="/fun" onClick={closeMenu}>Beyond the Resume</NavLink></li>
-              <li><NavLink className={navLinkClass} to="/contact" onClick={closeMenu}>Contact Me</NavLink></li>
+        <div className="wrap nav-inner">
+          <NavLink to="/" className="brand">Khushi Thaker</NavLink>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="site-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? "Close" : "Menu"}
+          </button>
+          <nav id="site-nav" aria-label="Main" className={menuOpen ? "open" : ""}>
+            <ul>
+              {NAV.map((item) => (
+                <li key={item.to}>
+                  <NavLink to={item.to} end={item.end}>{item.label}</NavLink>
+                </li>
+              ))}
             </ul>
-            <div className="nav-utility">
-              <div
-                className="hamburger-menu"
-                aria-label="Toggle menu"
-                role="button"
-                tabIndex={0}
-                onClick={() => setMenuOpen((open) => !open)}
-              >
-                <i className="fas fa-bars"></i>
-              </div>
-            </div>
           </nav>
         </div>
       </header>
 
-      <main className="site-main">
+      <main id="main" className="site-main">
         <Outlet />
       </main>
 
-      <footer>
-        <div className="footer-container">
-          <p id="copyYear">designed ✎ᝰ and created 👩🏻‍💻 by Khushi Thaker &copy; {new Date().getFullYear()}</p>
-          <p>
-            <a href="https://www.linkedin.com/in/khushi-thaker108/" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <i className="fab fa-linkedin"></i> |
-            </a>
-            <a href="https://github.com/kthaker108" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <i className="fab fa-github"></i> |
-            </a>
-            <a href="mailto:kthaker@andrew.cmu.edu" aria-label="Email">
-              <i className="fas fa-envelope"></i>
-            </a>
-          </p>
+      <footer className="site-footer">
+        <div className="wrap footer-inner">
+          <ul className="footer-links">
+            <li><a href="mailto:kthaker@andrew.cmu.edu">kthaker@andrew.cmu.edu</a></li>
+            <li><a href="https://www.linkedin.com/in/khushi-thaker108/" target="_blank" rel="noreferrer">LinkedIn</a></li>
+            <li><a href="https://github.com/kthaker108" target="_blank" rel="noreferrer">GitHub</a></li>
+            <li><a href="#top" className="mono back-to-top" onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0 }); }}>Back to top ↑</a></li>
+          </ul>
         </div>
       </footer>
     </>

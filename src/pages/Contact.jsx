@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useScrollReveal } from "../hooks/usePageEffects";
+import { PageHeader } from "../components/Journal";
 
 const CONTACT_EMAIL = "kthaker@andrew.cmu.edu";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,8 +35,6 @@ const MY_ADVICE = [
 ];
 
 export default function Contact() {
-  useScrollReveal();
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [comment, setComment] = useState("");
@@ -87,121 +85,109 @@ export default function Contact() {
   }
 
   return (
-    <div className="container">
-      <div className="page-header" data-animate>
-        <span className="eyebrow">Let's Connect 🔗 </span>
-        <h2>Contact Me</h2>
-        <p className="page-subtitle">Whether it's an opportunity, a project, or just a hello, I'd love to hear from you.</p>
-      </div>
+    <>
+      <PageHeader kicker="Contact" title="Send a note" centered>
+        Whether it's an opportunity, a project, or just a hello, I'd love to hear from you.
+      </PageHeader>
 
-      <div className="contact-grid">
-        <div className="contact-side">
-          <div className="contact-links" data-animate>
-            <div className="contact-tile accent-lavender">
-              <a className="contact-tile-main" href={`mailto:${CONTACT_EMAIL}`}>
-                <div className="item-icon"><i className="fa-solid fa-envelope"></i></div>
-                <div>
-                  <span className="contact-tile-label">Email</span>
-                  <span className="contact-tile-value">{CONTACT_EMAIL}</span>
-                </div>
-              </a>
-              <button type="button" className="copy-btn" onClick={handleCopyEmail} aria-label="Copy email address">
-                <i className={copied ? "fa-solid fa-check" : "fa-regular fa-copy"}></i>
-                <span>{copied ? "Copied!" : "Copy"}</span>
+      <section className="section">
+        <div className="wrap contact-grid">
+          <div>
+            <dl className="contact-list">
+              <div className="contact-row">
+                <dt className="mono">Email</dt>
+                <dd>
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                  <button type="button" className="text-button mono" onClick={handleCopyEmail}>
+                    {copied ? "Copied!" : "Copy"}
+                  </button>
+                  <span className="visually-hidden" aria-live="polite">{copied ? "Email address copied" : ""}</span>
+                </dd>
+              </div>
+              <div className="contact-row">
+                <dt className="mono">LinkedIn</dt>
+                <dd><a href="https://www.linkedin.com/in/khushi-thaker108" target="_blank" rel="noreferrer">in/khushi-thaker108</a></dd>
+              </div>
+              <div className="contact-row">
+                <dt className="mono">GitHub</dt>
+                <dd><a href="https://github.com/kthaker108" target="_blank" rel="noreferrer">kthaker108</a></dd>
+              </div>
+              <div className="contact-row">
+                <dt className="mono">Based in</dt>
+                <dd>Pittsburgh, PA</dd>
+              </div>
+            </dl>
+
+            <div className="advice sticky note-campus" style={{ "--tilt": "-1.2deg" }}>
+              <span className="pin" aria-hidden="true" />
+              <span className="kicker">Need some advice?</span>
+              <p className="hand advice-text" aria-live="polite">
+                {adviceIndex === null
+                  ? "Read a piece of advice I've learned and received throughout my personal life."
+                  : MY_ADVICE[adviceIndex]}
+              </p>
+              <button type="button" className="more" onClick={handleGetAdvice}>
+                {adviceIndex === null ? "Get advice" : "Another one"}
               </button>
             </div>
-
-            <div className="contact-tile accent-sky">
-              <a className="contact-tile-main" href="https://www.linkedin.com/in/khushi-thaker108" target="_blank" rel="noreferrer">
-                <div className="item-icon"><i className="fa-brands fa-linkedin-in"></i></div>
-                <div>
-                  <span className="contact-tile-label">LinkedIn</span>
-                  <span className="contact-tile-value">in/khushi-thaker108</span>
-                </div>
-                <i className="fa-solid fa-arrow-up-right-from-square contact-tile-arrow"></i>
-              </a>
-            </div>
-
-            <div className="contact-tile accent-teal">
-              <div className="contact-tile-main">
-                <div className="item-icon"><i className="fa-solid fa-location-dot"></i></div>
-                <div>
-                  <span className="contact-tile-label">Based in</span>
-                  <span className="contact-tile-value">Pittsburgh, PA</span>
-                </div>
-              </div>
-            </div>
           </div>
 
-          <div className="advice-card" data-animate>
-            <i className="fa-solid fa-quote-left advice-quote"></i>
-            <span className="section-kicker">Need some advice?</span>
-            <p id="adviceText" key={adviceIndex}>
-              {adviceIndex === null
-                ? "Read a piece of advice I've learned and received throughout my personal life."
-                : MY_ADVICE[adviceIndex]}
-            </p>
-            <button id="adviceButton" type="button" className="btn btn-primary" onClick={handleGetAdvice}>
-              <i className="fa-solid fa-shuffle"></i> {adviceIndex === null ? "Get Advice" : "Another One"}
-            </button>
-          </div>
-        </div>
-
-        <div className="form-card" data-animate>
-          <span className="section-kicker">Drop a note</span>
-          <h3>Send a Message</h3>
-          <form onSubmit={handleSubmit} noValidate>
+          <form className="note-form" onSubmit={handleSubmit} noValidate aria-labelledby="form-h">
+            <h2 id="form-h" className="form-band">Write to me</h2>
             <div className="field-row">
               <div className="field">
-                <label htmlFor="name">Your Name</label>
+                <label htmlFor="name">Your name</label>
                 <input
                   type="text"
                   id="name"
                   name="name"
+                  autoComplete="name"
                   required
-                  className={errors.name ? "invalid" : ""}
+                  aria-invalid={Boolean(errors.name)}
+                  aria-describedby="name-error"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                 />
-                <span className="field-error">{errors.name}</span>
+                <span className="field-error" id="name-error">{errors.name}</span>
               </div>
 
               <div className="field">
-                <label htmlFor="email">Your Email</label>
+                <label htmlFor="email">Your email</label>
                 <input
                   type="email"
                   id="email"
                   name="email"
+                  autoComplete="email"
                   required
-                  className={errors.email ? "invalid" : ""}
+                  aria-invalid={Boolean(errors.email)}
+                  aria-describedby="email-error"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />
-                <span className="field-error">{errors.email}</span>
+                <span className="field-error" id="email-error">{errors.email}</span>
               </div>
             </div>
 
             <div className="field">
-              <label htmlFor="comment">Your Message</label>
+              <label htmlFor="comment">Your message</label>
               <textarea
                 id="comment"
                 name="comment"
                 rows="6"
                 required
-                className={errors.comment ? "invalid" : ""}
+                aria-invalid={Boolean(errors.comment)}
+                aria-describedby="comment-error"
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
               />
-              <span className="field-error">{errors.comment}</span>
+              <span className="field-error" id="comment-error">{errors.comment}</span>
             </div>
 
-            <button type="submit" className="btn btn-primary">
-              Send via Email <i className="fa-solid fa-paper-plane"></i>
-            </button>
-            <p id="errorMessage" className={status.success ? "success" : ""}>{status.message}</p>
+            <button type="submit" className="more more-primary">Send via email <span aria-hidden="true">→</span></button>
+            <p className={"form-status" + (status.success ? " success" : "")} aria-live="polite">{status.message}</p>
           </form>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

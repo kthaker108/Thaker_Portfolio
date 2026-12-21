@@ -6,7 +6,6 @@ import { useEffect } from "react";
 const CONTAINERS = [".pins", ".log", ".timeline", ".board", ".stats", ".board-filters", ".project-grid", ".toolbox", ".soft-skills", ".interest-tags", ".scrapbook"];
 
 const TARGETS = [
-  ".cover-grid > *",
   ".page-header .wrap > *",
   ".entry-grid > *",
   `.section .wrap > ${CONTAINERS.map((c) => `:not(${c})`).join("")}`,

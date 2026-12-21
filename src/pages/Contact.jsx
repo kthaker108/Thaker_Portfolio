@@ -87,7 +87,7 @@ export default function Contact() {
   return (
     <>
       <PageHeader kicker="Contact" title="Send a note" centered>
-        Whether it's an opportunity, a project, or just a hello, I'd love to hear from you.
+        Whether it's an opportunity, a project, or just a hello, I'd love to hear from you!
       </PageHeader>
 
       <section className="section">

@@ -97,8 +97,8 @@ export default function Home() {
         meta={[["Dates", "May – Jul 2026"], ["Company", "Ford Motor Company"], ["Team", "Global Tech Strategy"]]}
         points={[
           "Began with initial research through an employee survey",
-          "Turned what she learned into actionable use cases to guide development",
-          "Built an AI agent for an internal system that processes and tracks thousands of software portfolio requests for the wider company",
+          "Turned what I learned into actionable use cases to guide development",
+          "Built two prototypes of an AI agent for an internal system that processes and tracks thousands of software portfolio requests for the wider company",
         ]}
         tags={["Product Development Engineer Intern", "AI agents", "user research", "tech strategy"]}
         more={{ to: "/experience#ford", label: "Read more about my time at Ford" }}
@@ -121,7 +121,7 @@ export default function Home() {
         number="Entry 02"
         stamp="Merged"
         title="Keeping your place on the page"
-        standfirst="Readest's speed-reading mode flashed words in the center of the screen. The pacer keeps the page and moves a highlight instead."
+        standfirst="Readest's existing speed-reading mode flashed words in the center of the screen. This pacer keeps the page and moves a highlight instead."
         meta={[
           ["Repo", "readest/readest"],
           ["Pull request", <a key="pr" href="https://github.com/readest/readest/pull/8205" target="_blank" rel="noreferrer">#8205</a>],
